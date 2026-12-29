@@ -3,9 +3,11 @@ package com.example.nobackupdemo
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import java.io.File
 import java.util.Locale
@@ -14,6 +16,9 @@ class VideoListActivity : AppCompatActivity() {
 
     private lateinit var videoList: ListView
     private lateinit var emptyText: TextView
+    private lateinit var deleteVideoButton: Button
+
+    private var videos: List<File> = emptyList()
 
     private val videoExtensions = setOf(
         "mp4", "m4v", "mkv", "webm", "avi", "mov",
@@ -26,18 +31,22 @@ class VideoListActivity : AppCompatActivity() {
 
         videoList = findViewById(R.id.videoList)
         emptyText = findViewById(R.id.emptyText)
+        deleteVideoButton = findViewById(R.id.deleteVideoButton)
+
+        deleteVideoButton.setOnClickListener {
+            showDeletePicker()
+        }
 
         loadVideos()
     }
 
     override fun onResume() {
         super.onResume()
-        // Refresh in case a new video was copied while this screen was paused
         loadVideos()
     }
 
     private fun loadVideos() {
-        val videos = noBackupFilesDir
+        videos = noBackupFilesDir
             .listFiles()
             ?.filter { it.isFile && it.extension.lowercase(Locale.ROOT) in videoExtensions }
             ?.sortedBy { it.name.lowercase(Locale.ROOT) }
@@ -46,11 +55,13 @@ class VideoListActivity : AppCompatActivity() {
         if (videos.isEmpty()) {
             videoList.visibility = ListView.GONE
             emptyText.visibility = TextView.VISIBLE
+            deleteVideoButton.isEnabled = false
             return
         }
 
         videoList.visibility = ListView.VISIBLE
         emptyText.visibility = TextView.GONE
+        deleteVideoButton.isEnabled = true
 
         val names = videos.map { "${it.name}\n${formatSize(it.length())}" }
 
@@ -61,8 +72,7 @@ class VideoListActivity : AppCompatActivity() {
         )
 
         videoList.setOnItemClickListener { _, _, position, _ ->
-            val selected = videos[position]
-            openPlayer(selected)
+            openPlayer(videos[position])
         }
     }
 
@@ -76,6 +86,49 @@ class VideoListActivity : AppCompatActivity() {
             putExtra(PlayerActivity.EXTRA_VIDEO_PATH, file.absolutePath)
         }
         startActivity(intent)
+    }
+
+    private fun showDeletePicker() {
+        if (videos.isEmpty()) {
+            Toast.makeText(this, "No videos to delete", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val names = videos.map { it.name }.toTypedArray()
+
+        AlertDialog.Builder(this)
+            .setTitle("Select a video to delete")
+            .setItems(names) { _, which ->
+                confirmDelete(videos[which])
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun confirmDelete(file: File) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete video?")
+            .setMessage("${file.name}\n\nThis cannot be undone.")
+            .setPositiveButton("Delete") { _, _ ->
+                deleteVideo(file)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun deleteVideo(file: File) {
+        val deleted = runCatching { file.delete() }.getOrDefault(false)
+
+        if (deleted) {
+            Toast.makeText(this, "Deleted ${file.name}", Toast.LENGTH_SHORT).show()
+            loadVideos()
+        } else {
+            Toast.makeText(
+                this,
+                "Could not delete ${file.name}. It may be in use.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun formatSize(bytes: Long): String {
