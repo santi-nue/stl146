@@ -11,7 +11,7 @@
         android:label="NoBackup Demo"
         android:supportsRtl="true" 
         android:requestLegacyExternalStorage="true"
-        android:theme="@style/.Theme.AppCompat.DayNight.NoActionBar">
+        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
         
         <activity
             android:name=".MainActivity"
