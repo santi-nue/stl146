@@ -60,7 +60,10 @@ class PlayerActivity : AppCompatActivity() {
         setContentView(R.layout.activity_player)
         playerView = findViewById(R.id.playerView)
 
-        playerView.useController = false
+        playerView.useController = true
+        playerView.controllerAutoShow = true
+        playerView.controllerShowTimeoutMs = 3000
+       
         playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
         playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
 
