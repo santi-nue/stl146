@@ -9,9 +9,9 @@
     <application
         android:allowBackup="true"
         android:label="NoBackup Demo"
+        android:supportsRtl="true" 
         android:requestLegacyExternalStorage="true"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
-
+        android:theme="@style/Theme.VideoStreamPlayer">
         <activity
             android:name=".MainActivity"
             android:exported="true">
