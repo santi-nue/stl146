@@ -15,6 +15,11 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
 import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.result.contract.ActivityResultContracts
+
+
 
 class MainActivity : android.app.Activity() {
 
@@ -24,6 +29,19 @@ class MainActivity : android.app.Activity() {
 
     private val ioExecutor = Executors.newSingleThreadExecutor()
 
+
+private val pickFileLauncher = registerForActivityResult(
+    ActivityResultContracts.OpenDocument()
+) { uri ->
+    if (uri != null) {
+        copyUriToNoBackupDir(uri)
+    } else {
+        statusText.text = "No file selected."
+    }
+}
+
+
+    
     private val readStorageRequestCode = 100
 
     override fun onCreate(savedInstanceState: Bundle?) {
