@@ -21,7 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 
 
 
-class MainActivity : android.app.Activity() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var sourcePathInput: EditText
     private lateinit var statusText: TextView
