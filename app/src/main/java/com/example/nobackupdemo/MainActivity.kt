@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
+import android.content.Intent
 
 class MainActivity : android.app.Activity() {
 
@@ -41,6 +42,9 @@ class MainActivity : android.app.Activity() {
             refreshFileList()
         }
 
+findViewById<Button>(R.id.playVideoButton).setOnClickListener {
+    startActivity(Intent(this, VideoListActivity::class.java))
+}       
         // Show existing files on launch
         refreshFileList()
     }
