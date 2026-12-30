@@ -81,13 +81,6 @@ Do not add networking, database, Compose, Hilt, Room, or navigation libraries.
 
 ## 6. Project Structure
 
-Here is the requested SPEC.md content from section 6 onward in a single copyable Markdown block. It covers private app storage and backup behavior as documented by Android .
-
-markdown
-
-
-## 6. Project Structure
-
 ```text
 
 app/src/main/
